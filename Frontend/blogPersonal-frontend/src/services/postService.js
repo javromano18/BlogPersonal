@@ -11,3 +11,7 @@ export const createPost = async (postData, userId) => {
     const response = await axios.post(`${API_URL}/user/${userId}`, postData);
     return response.data;
 };
+
+export const deletePost = async (id) => {
+    await axios.delete(`${API_URL}/${id}`);
+};
