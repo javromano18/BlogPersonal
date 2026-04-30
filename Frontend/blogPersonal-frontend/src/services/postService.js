@@ -1,0 +1,13 @@
+import axios from 'axios';
+
+const API_URL = "http://localhost:8080/api/posts";
+
+export const getAllPosts = async () => {
+    const response = await axios.get(API_URL);
+    return response.data;
+};
+
+export const createPost = async (postData, userId) => {
+    const response = await axios.post(`${API_URL}/user/${userId}`, postData);
+    return response.data;
+};
