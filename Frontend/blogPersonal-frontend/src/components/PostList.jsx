@@ -33,7 +33,7 @@ const PostList = () => {
   if (loading) return <p>Cargando publicaciones...</p>;
   return (
     <div className="container">
-      <h1>Blog Personal</h1>
+      <h1 className="text-3xl font-bold underline text-blue-600">Blog Personal</h1>
       {posts.length === 0 ? (
         <p>No hay publicaciones aún. ¡Crea la primera!</p>
       ) : (
