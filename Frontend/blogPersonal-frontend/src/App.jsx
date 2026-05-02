@@ -19,15 +19,14 @@ function App() {
   return (
     // Aseguramos que el fondo ocupe toda la pantalla
     <div className="App bg-slate-950 min-h-screen">
-      
       {/* 2. Configuramos el Toaster: modo oscuro y arriba a la derecha */}
       <Toaster position="top-right" richColors theme="dark" closeButton />
 
       <div className="container mx-auto">
-        <CreatePost 
-          onPostCreated={handleRefresh} 
-          postToEdit={postToEdit} 
-          setPostToEdit={setPostToEdit} 
+        <CreatePost
+          onPostCreated={handleRefresh}
+          postToEdit={postToEdit}
+          setPostToEdit={setPostToEdit}
         />
 
         <div className="max-w-3xl mx-auto px-4 my-8">

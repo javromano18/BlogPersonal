@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { createPost, updatePost } from "../services/postService"; // Asegúrate de importar updatePost
+import { createPost, updatePost } from "../services/postService";
 import { toast } from "sonner";
 
 const CreatePost = ({ onPostCreated, postToEdit, setPostToEdit }) => {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [image, setImage] = useState(null);
 
   useEffect(() => {
     if (postToEdit) {
@@ -13,27 +14,36 @@ const CreatePost = ({ onPostCreated, postToEdit, setPostToEdit }) => {
     } else {
       setTitle("");
       setContent("");
+      setImage(null);
     }
   }, [postToEdit]);
 
-  const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     const toastId = toast.loading(
-      postToEdit ? "Actualizando publicación..." : "Publicando...",
+      postToEdit ? "Actualizando publicación..." : "Publicando..."
     );
+
+    const formData = new FormData();
+    formData.append("title", title);
+    formData.append("content", content);
+
+    if (image) {
+      formData.append("image", image);
+    }
 
     try {
       if (postToEdit) {
-        await updatePost(postToEdit.id, { title, content });
-        toast.success("¡Publicación actualizada!", {
-          id: toastId,
-          description: "Los cambios se guardaron correctamente.",
+        await updatePost(postToEdit.id, formData);
+        
+        toast.success("¡Publicación actualizada!", { 
+          id: toastId 
         });
-
+        
         setPostToEdit(null);
       } else {
-        await createPost({ title, content }, 1);
+        await createPost(formData, 1);
 
         toast.success("¡Entrada publicada!", {
           id: toastId,
@@ -43,15 +53,17 @@ const CreatePost = ({ onPostCreated, postToEdit, setPostToEdit }) => {
 
       setTitle("");
       setContent("");
-      onPostCreated();
+      setImage(null);
+      
+      const fileInput = document.querySelector('input[type="file"]');
+      if (fileInput) fileInput.value = "";
+
+      if (onPostCreated) onPostCreated();
+
     } catch (error) {
       console.error("Error detallado:", error.response?.data || error.message);
-
-      toast.error("Error al guardar", {
-        id: toastId,
-        description:
-          error.response?.data?.message ||
-          "No se pudo conectar con el servidor.",
+      toast.error("Error al guardar: " + (error.response?.data?.message || "Error de conexión"), { 
+        id: toastId 
       });
     }
   };
@@ -83,7 +95,19 @@ const CreatePost = ({ onPostCreated, postToEdit, setPostToEdit }) => {
             required
           />
 
-          <div className="flex flex-col gap-2">
+          <div className="space-y-2">
+            <label className="text-sm text-slate-400 ml-1">
+              Imagen de portada (opcional)
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setImage(e.target.files[0])}
+              className="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor:pointer bg-slate-800 rounded-xl border border-slate-700 p-1"
+            />
+          </div>
+
+          <div className="flex flex-col gap-2 pt-2">
             <button
               type="submit"
               className={`w-full font-bold py-3 rounded-xl shadow-md transition-all transform active:scale-95 ${

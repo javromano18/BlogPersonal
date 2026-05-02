@@ -12,6 +12,7 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable()) // Desactiva CSRF (necesario para probar POST/DELETE)
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/uploads/**").permitAll()
                         .anyRequest().permitAll() // Permite todas las peticiones sin autenticación
                 );
 

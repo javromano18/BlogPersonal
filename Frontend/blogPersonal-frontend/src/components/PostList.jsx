@@ -63,60 +63,73 @@ const PostList = ({ onEditClick }) => {
             {posts.map((post) => (
               <article
                 key={post.id}
-                className="bg-slate-900 p-6 rounded-xl shadow-xl border border-slate-800 hover:border-slate-700 transition-all group"
+                className="bg-slate-900 rounded-xl shadow-xl border border-slate-800 hover:border-slate-700 transition-all group overflow-hidden"
               >
-                {/* Fecha de creación */}
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-[10px] uppercase tracking-widest font-bold text-slate-500">
-                    {post.creationDate
-                      ? new Date(post.creationDate).toLocaleDateString(
-                          "es-ES",
-                          {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          },
-                        )
-                      : "Reciente"}
-                  </span>
-                </div>
+                {/* Contenedor de Imagen (Solo se muestra si existe) */}
+                {post.imageUrl && (
+                  <div className="w-full h-64 overflow-hidden border-b border-slate-800">
+                    <img
+                      src={`http://localhost:8080/uploads/${post.imageUrl}`}
+                      alt={post.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                )}
 
-                <h2 className="text-2xl font-bold text-blue-400 mb-2 group-hover:text-blue-300 transition-colors">
-                  {post.title}
-                </h2>
-
-                <p className="text-slate-300 leading-relaxed mb-4">
-                  {post.content}
-                </p>
-
-                <div className="flex justify-between items-center border-t border-slate-800 pt-4">
-                  <span className="text-sm font-medium text-slate-500">
-                    Por:{" "}
-                    <span className="text-slate-300 italic">
-                      {post.author?.username || "Anónimo"}
+                <div className="p-6">
+                  {/* Fecha de creación */}
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-[10px] uppercase tracking-widest font-bold text-slate-500">
+                      {post.creationDate
+                        ? new Date(post.creationDate).toLocaleDateString(
+                            "es-ES",
+                            {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            },
+                          )
+                        : "Reciente"}
                     </span>
-                  </span>
+                  </div>
 
-                  <div className="flex gap-3">
-                    <button
-                      onClick={() => onEditClick(post)}
-                      className="text-blue-400 hover:text-white hover:bg-blue-600 border border-blue-900/50 px-4 py-1.5 rounded-lg text-sm font-bold transition-all active:scale-90"
-                    >
-                      Editar
-                    </button>
-                    <button
-                      onClick={() => {
-                        toast("¿Seguro que quieres eliminar este post?", {
-                          action: {
-                            label: "Eliminar",
-                            onClick: () => handleDelete(post.id),
-                          },
-                        });
-                      }}
-                      className="text-red-400 hover:text-white hover:bg-red-600 border border-red-900/50 px-4 py-1.5 rounded-lg text-sm font-bold transition-all active:scale-90"
-                    >
-                      Eliminar
-                    </button>
+                  <h2 className="text-2xl font-bold text-blue-400 mb-2 group-hover:text-blue-300 transition-colors">
+                    {post.title}
+                  </h2>
+
+                  <p className="text-slate-300 leading-relaxed mb-4">
+                    {post.content}
+                  </p>
+
+                  <div className="flex justify-between items-center border-t border-slate-800 pt-4">
+                    <span className="text-sm font-medium text-slate-500">
+                      Por:{" "}
+                      <span className="text-slate-300 italic">
+                        {post.author?.username || "Anónimo"}
+                      </span>
+                    </span>
+
+                    <div className="flex gap-3">
+                      <button
+                        onClick={() => onEditClick(post)}
+                        className="text-blue-400 hover:text-white hover:bg-blue-600 border border-blue-900/50 px-4 py-1.5 rounded-lg text-sm font-bold transition-all active:scale-90"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        onClick={() => {
+                          toast("¿Seguro que quieres eliminar este post?", {
+                            action: {
+                              label: "Eliminar",
+                              onClick: () => handleDelete(post.id),
+                            },
+                          });
+                        }}
+                        className="text-red-400 hover:text-white hover:bg-red-600 border border-red-900/50 px-4 py-1.5 rounded-lg text-sm font-bold transition-all active:scale-90"
+                      >
+                        Eliminar
+                      </button>
+                    </div>
                   </div>
                 </div>
               </article>
