@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { getAllPosts, deletePost } from "../services/postService";
 
-const PostList = () => {
+// Añadimos onEditClick como prop
+const PostList = ({ onEditClick }) => {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -30,43 +31,68 @@ const PostList = () => {
     }
   };
 
-  if (loading) return <p>Cargando publicaciones...</p>;
-  return (
-    <div className="container">
-      <h1 className="text-3xl font-bold underline text-blue-600">Blog Personal</h1>
-      {posts.length === 0 ? (
-        <p>No hay publicaciones aún. ¡Crea la primera!</p>
-      ) : (
-        posts.map((post) => (
-          <article
-            key={post.id}
-            style={{
-              border: "1px solid #ccc",
-              margin: "10px",
-              padding: "10px",
-            }}
-          >
-            <h2>{post.title}</h2>
-            <p>{post.content}</p>
-            <small>Publicado por: {post.author.username}</small>
+  if (loading)
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+        <p className="text-blue-500 font-bold animate-pulse">
+          Cargando publicaciones...
+        </p>
+      </div>
+    );
 
-            <button
-              onClick={() => handleDelete(post.id)}
-              style={{
-                color: "white",
-                margin: "5px",
-                cursor: "pointer",
-                backgroundColor: "red",
-                border: "1px solid",
-                borderRadius: "5px",
-                padding: "5px ",
-              }}
-            >
-              Eliminar
-            </button>
-          </article>
-        ))
-      )}
+  return (
+    <div className="min-h-screen bg-slate-950 py-10 px-4">
+      <div className="max-w-3xl mx-auto">
+        <h1 className="text-4xl font-extrabold text-white mb-8 text-center">
+          Blog <span className="text-blue-500">Personal</span>
+        </h1>
+
+        {posts.length === 0 ? (
+          <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 text-center text-slate-400">
+            No hay publicaciones aún. ¡Crea la primera!
+          </div>
+        ) : (
+          <div className="grid gap-6">
+            {posts.map((post) => (
+              <article
+                key={post.id}
+                className="bg-slate-900 p-6 rounded-xl shadow-xl border border-slate-800 hover:border-slate-700 transition-all group"
+              >
+                <h2 className="text-2xl font-bold text-blue-400 mb-2 group-hover:text-blue-300 transition-colors">
+                  {post.title}
+                </h2>
+                <p className="text-slate-300 leading-relaxed mb-4">
+                  {post.content}
+                </p>
+                <div className="flex justify-between items-center border-t border-slate-800 pt-4">
+                  <span className="text-sm font-medium text-slate-500">
+                    Por:{" "}
+                    <span className="text-slate-300 italic">
+                      {post.author?.username || "Anónimo"}
+                    </span>
+                  </span>
+                  
+                  {/* Grupo de botones para Editar y Eliminar */}
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => onEditClick(post)}
+                      className="text-blue-400 hover:text-white hover:bg-blue-600 border border-blue-900/50 px-4 py-1.5 rounded-lg text-sm font-bold transition-all active:scale-90"
+                    >
+                      Editar
+                    </button>
+                    <button
+                      onClick={() => handleDelete(post.id)}
+                      className="text-red-400 hover:text-white hover:bg-red-600 border border-red-900/50 px-4 py-1.5 rounded-lg text-sm font-bold transition-all active:scale-90"
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

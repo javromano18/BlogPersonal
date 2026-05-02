@@ -33,6 +33,16 @@ public class PostController {
         return ResponseEntity.ok(postService.listPostById(id));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<Post> updatePost(@PathVariable Long id, @RequestBody Post postDetails) {
+        try {
+            Post updatedPost = postService.updatePost(id, postDetails);
+            return ResponseEntity.ok(updatedPost);
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePost(@PathVariable Long id){
         postService.deletePost(id);

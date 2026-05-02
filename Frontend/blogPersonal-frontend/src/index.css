@@ -1,3 +1,14 @@
+@import "tailwindcss";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  background-color: #020617; /* Este es el color de slate-950 */
+}
+
+body {
+  margin: 0;
+  background-color: #020617;
+  color: #e2e8f0; /* Color de texto suave para modo oscuro */
+}

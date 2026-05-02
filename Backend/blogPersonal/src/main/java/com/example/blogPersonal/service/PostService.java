@@ -37,6 +37,18 @@ public class PostService {
         return postRepository.findById(id).orElseThrow(()-> new RuntimeException("Post no encontrado con id: " + id));
     }
 
+    //Editar posts
+    @Transactional
+    public Post updatePost(Long id, Post postDetails) {
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Post no encontrado con id: " + id));
+
+        post.setTitle(postDetails.getTitle());
+        post.setContent(postDetails.getContent());
+
+        return postRepository.save(post);
+    }
+
     //Eliminar posts
     @Transactional
     public void deletePost(Long id){
