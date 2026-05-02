@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { getAllPosts, deletePost } from "../services/postService";
 import { toast } from "sonner";
+import { formatDistanceToNow } from "date-fns";
+import { es } from "date-fns/locale";
 
 const PostList = ({ onEditClick }) => {
   const [posts, setPosts] = useState([]);
@@ -63,12 +65,30 @@ const PostList = ({ onEditClick }) => {
                 key={post.id}
                 className="bg-slate-900 p-6 rounded-xl shadow-xl border border-slate-800 hover:border-slate-700 transition-all group"
               >
+                {/* Fecha de creación */}
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-[10px] uppercase tracking-widest font-bold text-slate-500">
+                    {post.creationDate
+                      ? new Date(post.creationDate).toLocaleDateString(
+                          "es-ES",
+                          {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                          },
+                        )
+                      : "Reciente"}
+                  </span>
+                </div>
+
                 <h2 className="text-2xl font-bold text-blue-400 mb-2 group-hover:text-blue-300 transition-colors">
                   {post.title}
                 </h2>
+
                 <p className="text-slate-300 leading-relaxed mb-4">
                   {post.content}
                 </p>
+
                 <div className="flex justify-between items-center border-t border-slate-800 pt-4">
                   <span className="text-sm font-medium text-slate-500">
                     Por:{" "}

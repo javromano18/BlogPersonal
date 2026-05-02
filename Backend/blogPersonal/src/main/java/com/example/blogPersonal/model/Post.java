@@ -18,20 +18,26 @@ public class Post {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
 
+    @Column(name = "creation_date", updatable = false)
     private LocalDateTime creationDate;
+
+    private String imageUrl;
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     @JsonIgnoreProperties("posts")
     private User author;
 
-    //Constructor
-    public Post(){
+    @PrePersist
+    protected void onCreate() {
         this.creationDate = LocalDateTime.now();
     }
 
-    //Getters and Setters
+    //Constructor
+    public Post(){
+    }
 
+    //Getters and Setters
     public Long getId() {
         return id;
     }
@@ -62,6 +68,14 @@ public class Post {
 
     public void setCreationDate(LocalDateTime creationDate) {
         this.creationDate = creationDate;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public User getAuthor() {
