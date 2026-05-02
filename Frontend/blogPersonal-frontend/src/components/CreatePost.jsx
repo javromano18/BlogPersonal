@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { createPost, updatePost } from "../services/postService"; // Asegúrate de importar updatePost
+import { toast } from "sonner";
 
 const CreatePost = ({ onPostCreated, postToEdit, setPostToEdit }) => {
   const [title, setTitle] = useState("");
@@ -17,24 +18,41 @@ const CreatePost = ({ onPostCreated, postToEdit, setPostToEdit }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Enviando datos:", { title, content }, "ID:", postToEdit?.id); // LOG DE CONTROL
+    
+    const toastId = toast.loading(
+      postToEdit ? "Actualizando publicación..." : "Publicando...",
+    );
+
     try {
       if (postToEdit) {
         await updatePost(postToEdit.id, { title, content });
+        toast.success("¡Publicación actualizada!", {
+          id: toastId,
+          description: "Los cambios se guardaron correctamente.",
+        });
+
         setPostToEdit(null);
       } else {
         await createPost({ title, content }, 1);
+
+        toast.success("¡Entrada publicada!", {
+          id: toastId,
+          description: "Tu nuevo post ya está disponible.",
+        });
       }
+
       setTitle("");
       setContent("");
       onPostCreated();
     } catch (error) {
-      // ESTO ES VITAL: Si hay un error, lo veremos en la consola (F12)
       console.error("Error detallado:", error.response?.data || error.message);
-      alert(
-        "No se pudo guardar: " +
-          (error.response?.data?.message || "Error de servidor"),
-      );
+
+      toast.error("Error al guardar", {
+        id: toastId,
+        description:
+          error.response?.data?.message ||
+          "No se pudo conectar con el servidor.",
+      });
     }
   };
 

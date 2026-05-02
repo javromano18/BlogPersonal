@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getAllPosts, deletePost } from "../services/postService";
+import { toast } from "sonner";
 
-// Añadimos onEditClick como prop
 const PostList = ({ onEditClick }) => {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -13,6 +13,7 @@ const PostList = ({ onEditClick }) => {
         setPosts(data);
       } catch (error) {
         console.error("Error al traer los posts:", error);
+        toast.error("No se pudieron cargar las publicaciones");
       } finally {
         setLoading(false);
       }
@@ -21,13 +22,17 @@ const PostList = ({ onEditClick }) => {
   }, []);
 
   const handleDelete = async (id) => {
-    if (window.confirm("¿Estás seguro de que quieres eliminar este post?")) {
-      try {
-        await deletePost(id);
-        setPosts(posts.filter((p) => p.id !== id));
-      } catch (error) {
-        console.error("Error al eliminar:", error);
-      }
+    const toastId = toast.loading("Eliminando publicación...");
+
+    try {
+      await deletePost(id);
+
+      setPosts(posts.filter((p) => p.id !== id));
+
+      toast.success("Publicación eliminada correctamente", { id: toastId });
+    } catch (error) {
+      console.error("Error al eliminar:", error);
+      toast.error("No se pudo eliminar el post", { id: toastId });
     }
   };
 
@@ -71,8 +76,7 @@ const PostList = ({ onEditClick }) => {
                       {post.author?.username || "Anónimo"}
                     </span>
                   </span>
-                  
-                  {/* Grupo de botones para Editar y Eliminar */}
+
                   <div className="flex gap-3">
                     <button
                       onClick={() => onEditClick(post)}
@@ -81,7 +85,14 @@ const PostList = ({ onEditClick }) => {
                       Editar
                     </button>
                     <button
-                      onClick={() => handleDelete(post.id)}
+                      onClick={() => {
+                        toast("¿Seguro que quieres eliminar este post?", {
+                          action: {
+                            label: "Eliminar",
+                            onClick: () => handleDelete(post.id),
+                          },
+                        });
+                      }}
                       className="text-red-400 hover:text-white hover:bg-red-600 border border-red-900/50 px-4 py-1.5 rounded-lg text-sm font-bold transition-all active:scale-90"
                     >
                       Eliminar
